@@ -1,0 +1,5 @@
+# В образ копируются только файлы из инструкций COPY в Dockerfile.
+**
+!Dockerfile
+!docker/joomla-entrypoint.sh
+!docker/apache/joomla-dev.conf

@@ -1,0 +1,9 @@
+actor: AdministratorTester
+extends: functional.yml
+modules:
+    config:
+        JoomlaCodeception\Module\Joomla:
+            client: administrator
+            component: com_plugins
+            componentAsset: com_plugins
+            administratorTokenRoute: '/administrator/index.php?option=com_plugins&view=plugins'

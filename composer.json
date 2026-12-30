@@ -1,0 +1,66 @@
+{
+    "name": "webmasterskaya/swjprojects-yootheme-integration",
+    "description": "A Joomla system plugin providing SWJProjects dynamic content sources and template conditions for YOOtheme Pro",
+    "keywords": [
+        "joomla",
+        "joomla-plugin",
+        "swjprojects",
+        "yootheme-pro",
+        "dynamic-content"
+    ],
+    "homepage": "https://github.com/webmasterskaya/swjprojects-yootheme-integration",
+    "license": "MIT",
+    "type": "project",
+    "support": {
+        "issues": "https://github.com/webmasterskaya/swjprojects-yootheme-integration/issues",
+        "source": "https://github.com/webmasterskaya/swjprojects-yootheme-integration"
+    },
+    "require": {
+        "php": ">=8.2",
+        "ext-mbstring": "*",
+        "ext-simplexml": "*"
+    },
+    "require-dev": {
+        "codeception/codeception": "^5.3",
+        "codeception/module-db": "^3.2",
+        "codeception/module-phpbrowser": "^4.0",
+        "friendsofphp/php-cs-fixer": "^3.95.27",
+        "phpunit/phpunit": "^11.5",
+        "sovmart/codeception-module-joomla": "dev-main"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/SovMart-Team/Codeception-Module-Joomla.git"
+        }
+    ],
+    "autoload-dev": {
+        "psr-4": {
+            "Joomla\\Plugin\\System\\YooSWJProjects\\": "src/",
+            "Tests\\": "tests/"
+        },
+        "exclude-from-classmap": [
+            "tests/Administrator/",
+            "tests/Site/",
+            "tests/Support/Docker/",
+            "tests/Support/Scenarios/"
+        ]
+    },
+    "scripts": {
+        "test": "codecept run Unit",
+        "test:functional": [
+            "Composer\\Config::disableProcessTimeout",
+            "docker compose -f compose.yaml -f compose.tests.yaml up --force-recreate --attach tests --exit-code-from tests tests-db tests"
+        ],
+        "test:js": "npm test"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "platform": {
+            "php": "8.2"
+        },
+        "sort-packages": true,
+        "allow-plugins": {}
+    }
+}

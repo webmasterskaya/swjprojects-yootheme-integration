@@ -1,0 +1,11 @@
+* text=auto
+
+*.php text eol=lf
+*.sh text eol=lf
+
+/Makefile text eol=lf
+/Dockerfile text eol=lf
+/compose*.yaml text eol=lf
+/docker/apache/*.conf text eol=lf
+
+/docs/screenshots/*.jpg binary

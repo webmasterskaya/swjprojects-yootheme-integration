@@ -1,0 +1,66 @@
+services:
+  joomla:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SITE_EXTERNAL_PORT:-8082}:80"
+    environment:
+      JOOMLA_SITE_NAME: ${JOOMLA_SITE_NAME}
+      JOOMLA_ADMIN_USER: ${JOOMLA_ADMIN_USER}
+      JOOMLA_ADMIN_USERNAME: ${JOOMLA_ADMIN_USERNAME}
+      JOOMLA_ADMIN_PASSWORD: ${JOOMLA_ADMIN_PASSWORD:?Set JOOMLA_ADMIN_PASSWORD in .env}
+      JOOMLA_ADMIN_EMAIL: ${JOOMLA_ADMIN_EMAIL}
+      JOOMLA_DB_HOST: ${JOOMLA_DB_HOST:-db}
+      JOOMLA_DB_NAME: ${JOOMLA_DB_NAME}
+      JOOMLA_DB_USER: ${JOOMLA_DB_USER}
+      JOOMLA_DB_PASSWORD: ${JOOMLA_DB_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      JOOMLA_DB_PREFIX: ${JOOMLA_DB_PREFIX:-joom_}
+      JOOMLA_DB_TYPE: mysqli
+      JOOMLA_EXTENSIONS_URLS: ${JOOMLA_EXTENSIONS_URLS:-}
+      JOOMLA_EXTENSIONS_PATHS: ${JOOMLA_EXTENSIONS_PATHS:-}
+      UPLOAD_MAX_FILESIZE: ${UPLOAD_MAX_FILESIZE:-50M}
+      PHP_IDE_CONFIG: serverName=localhost
+      XDEBUG_CLIENT_PORT: ${XDEBUG_CLIENT_PORT:-9004}
+      XDEBUG_MODE: ${XDEBUG_MODE:-develop,debug}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./docker/joomla:/var/www/html
+      - ./codeception.yml:/var/www/html/codeception.yml:ro
+      - ./tests:/var/www/html/tests
+      - ./vendor:/var/www/html/vendor:ro
+      # System plugin
+      - ./yooswjprojects.xml:/var/www/html/plugins/system/yooswjprojects/yooswjprojects.xml:ro
+      - ./services:/var/www/html/plugins/system/yooswjprojects/services:ro
+      - ./src:/var/www/html/plugins/system/yooswjprojects/src:ro
+      - ./media:/var/www/html/media/plg_system_yooswjprojects:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /var/www/html
+
+  db:
+    image: mariadb:${MARIADB_VERSION:-11.4}
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${MYSQL_EXTERNAL_PORT:-9306}:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - joomla_db:/var/lib/mysql
+
+volumes:
+  # Keep the existing MariaDB volume when updating a local installation.
+  joomla_db:
+    name: ${COMPOSE_PROJECT_NAME}-db-data

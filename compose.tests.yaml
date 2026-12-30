@@ -1,0 +1,69 @@
+# Add to compose.yaml only when running the functional suites.
+services:
+  tests-db:
+    image: mariadb:${MARIADB_VERSION:-11.4}
+    environment:
+      MARIADB_DATABASE: swj_test
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      MARIADB_USER: tester
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD:?}
+    tmpfs:
+      - /var/lib/mysql
+    networks: [tests]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  tests:
+    image: joomla:5.4.0-php8.2-apache
+    depends_on:
+      tests-db:
+        condition: service_healthy
+    networks: [default, tests]
+    working_dir: /var/www/html
+    environment:
+      SWJ_TEST_PASSWORD: ${MYSQL_PASSWORD:?}
+      SWJ_TEST_BASE_URL: ${SWJ_TEST_BASE_URL:-http://127.0.0.1:8080}
+      SWJ_TEST_ROOT: ${SWJ_TEST_ROOT:-/var/www/html}
+      SWJ_TEST_FIXTURE_ROOT: ${SWJ_TEST_FIXTURE_ROOT:-/var/www/html/tests/Fixtures/Functional}
+      SWJ_TEST_IMAGES_ROOT: ${SWJ_TEST_IMAGES_ROOT:-/tmp/fixtures/images}
+      SWJ_TEST_STORAGE_ROOT: ${SWJ_TEST_STORAGE_ROOT:-/tmp/fixtures/storage}
+      SWJ_TEST_TMP_ROOT: ${SWJ_TEST_TMP_ROOT:-/tmp/fixtures/tmp}
+    volumes:
+      - ./docker/joomla:/var/www/html:ro
+      - ./docker/joomla/configuration.php:/source-config.php:ro
+      - ./tests/Support/Docker/JConfig.php:/var/www/html/configuration.php:ro
+      - ./media:/var/www/html/media/plg_system_yooswjprojects:ro
+      - ./services:/var/www/html/plugins/system/yooswjprojects/services:ro
+      - ./src:/var/www/html/plugins/system/yooswjprojects/src:ro
+      - ./yooswjprojects.xml:/var/www/html/plugins/system/yooswjprojects/yooswjprojects.xml:ro
+      - ./tests:/var/www/html/tests:ro
+      - ./vendor:/var/www/html/vendor:ro
+      - ./codeception.yml:/var/www/html/codeception.yml:ro
+    tmpfs:
+      - /tmp
+      - /var/www/html/tests/_output
+      - /var/www/html/tests/Support/_generated
+      - /var/www/html/administrator/cache
+      - /var/www/html/cache
+      - /var/www/html/tmp
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        case "$${SWJ_TEST_BASE_URL}" in
+          http://127.0.0.1:*) ;;
+          *) echo "SWJ_TEST_BASE_URL must use http://127.0.0.1 and a port" >&2; exit 1 ;;
+        esac
+        php tests/Support/Docker/prepare.php
+        export SWJ_TEST_SECRET=$$(php -r 'echo bin2hex(random_bytes(32));')
+        php vendor/bin/codecept build
+        php -d opcache.enable_cli=1 -S "$${SWJ_TEST_BASE_URL#http://}" -t "$$SWJ_TEST_ROOT" >/dev/null 2>&1 &
+        php vendor/bin/codecept run Administrator,Site
+        php tests/localization.php
+        php tests/directory.php
+
+networks:
+  tests:
+    internal: true

@@ -1,0 +1,32 @@
+name: Build YOOtheme Pro plugin
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build Joomla plugin
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          [[ "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z_.+-]*$ ]]
+          make build-yootheme-plugin VERSION="$VERSION"
+
+      - name: Attach plugin to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/plg_system_yooswjprojects.zip
+          fail_on_unmatched_files: true

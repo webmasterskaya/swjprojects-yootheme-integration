@@ -1,0 +1,23 @@
+# Локальные настройки
+/.idea/
+/.env
+/.env.*
+!/.env.example
+
+# Файлы локального стенда Joomla
+/docker/joomla/*
+!/docker/joomla/.gitkeep
+
+# Зависимости
+/node_modules/
+/vendor/
+
+# Результаты сборки плагина
+/dist/
+/media/joomla.asset.json
+/media/js/projects-picker.*.js
+
+# PHP CS Fixer и Codeception
+/.php-cs-fixer.cache
+/tests/_output/
+/tests/Support/_generated/

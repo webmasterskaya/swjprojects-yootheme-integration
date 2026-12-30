@@ -1,0 +1,24 @@
+modules:
+    enabled:
+        - PhpBrowser
+        - Db
+        - JoomlaCodeception\Module\Joomla
+    config:
+        PhpBrowser:
+            url: '%SWJ_TEST_BASE_URL%'
+            timeout: 60
+        Db:
+            dsn: 'mysql:host=tests-db;dbname=swj_test'
+            user: tester
+            password: '%SWJ_TEST_PASSWORD%'
+            cleanup: false
+            populate: false
+        JoomlaCodeception\Module\Joomla:
+            projectRoot: '%SWJ_TEST_ROOT%'
+            fixtureRoot: '%SWJ_TEST_FIXTURE_ROOT%'
+            fixtureNamespace: Tests\Fixtures\Functional
+            databasePrefix: test_
+            filesystemRoots:
+                images: '%SWJ_TEST_IMAGES_ROOT%'
+                storage: '%SWJ_TEST_STORAGE_ROOT%'
+                tmp: '%SWJ_TEST_TMP_ROOT%'

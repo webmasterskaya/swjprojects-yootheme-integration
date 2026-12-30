@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_YOOSWJPROJECTS</name>
+    <version>1.0.0</version>
+    <description>PLG_SYSTEM_YOOSWJPROJECTS_XML_DESCRIPTION</description>
+    <namespace path="src">Joomla\Plugin\System\YooSWJProjects</namespace>
+    <files>
+        <folder>services</folder>
+        <folder plugin="yooswjprojects">src</folder>
+    </files>
+    <media destination="plg_system_yooswjprojects" folder="media">
+        <folder>languages</folder>
+        <folder>js</folder>
+        <filename>joomla.asset.json</filename>
+    </media>
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="catalog_language" type="language" client="site"
+                       label="SWJProjects — язык записей каталога"
+                       description="Для одноязычного сайта, если язык существующих записей отличается от языка интерфейса Joomla."
+                       default="">
+                    <option value="">JDEFAULT</option>
+                </field>
+                <field name="profile_menu" type="menuitem" client_id="0" published="1"
+                       label="Профиль разработчика" default="0" filter="uint"
+                       description="Пункт меню для ссылок из проекта и источников без своего пункта меню профиля.">
+                    <option value="0">JNONE</option>
+                </field>
+                <field name="projects_menu" type="menuitem" client_id="0" published="1"
+                       label="Проекты разработчика" default="0" filter="uint"
+                       description="Пункт меню со списком проектов для ссылок из проекта и источников без своего пункта меню.">
+                    <option value="0">JNONE</option>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
+</extension>

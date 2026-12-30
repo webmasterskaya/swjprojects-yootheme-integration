@@ -1,0 +1,17 @@
+{
+  "name": "swjprojects-yootheme-integration",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rollup --config",
+    "postbuild": "node build/release.js assets",
+    "test": "node --test tests/js/projects-picker.test.mjs tests/js/release.test.mjs"
+  },
+  "devDependencies": {
+    "@rollup/plugin-json": "^6.2.0",
+    "@rollup/plugin-terser": "^1.1.0",
+    "ajv": "^8.21.0",
+    "fflate": "^0.8.4",
+    "rollup": "^4.59.0"
+  }
+}
